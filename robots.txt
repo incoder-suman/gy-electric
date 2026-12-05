@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Replace your-domain.com with the live domain before launch
+Sitemap: https://www.your-domain.com/sitemap.xml

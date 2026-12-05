@@ -1,0 +1,204 @@
+/* =====================================================================
+   GY ELECTRIC — RESPONSIVE LAYOUTS
+   ≤1280 laptop · ≤1100 tablet landscape (hamburger nav) · ≤860 tablet
+   ≤640 phone · ≤380 small phone · touch / hover:none tweaks
+   ===================================================================== */
+
+/* ---------- Laptop ---------- */
+@media (max-width: 1280px) {
+  .nav__menu { gap: 22px; }
+  .nav__link { font-size: .82rem; letter-spacing: .1em; }
+  .aud-grid { grid-template-columns: repeat(3, 1fr); }
+  .hero__badge--a { left: 0; }
+}
+
+/* ---------- Tablet landscape: switch to hamburger ---------- */
+@media (max-width: 1100px) {
+  :root { --header-h: 76px; }
+  .nav__menu { display: none; }
+  .nav__toggle { display: block; }
+  .nav__logo img { height: 52px; }
+
+  .hero__inner { grid-template-columns: 1fr 1fr; }
+  .hero__visual { max-width: 460px; }
+  .hero__badge { padding: 10px 14px; }
+  .hero__badge strong { font-size: 1.05rem; }
+
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .footer-brand { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr; gap: 12px 40px; align-items: start; }
+  .footer-brand p { margin: 0; }
+  .footer-brand .btn { grid-column: 2; justify-self: start; }
+  .footer-col--contact { grid-column: 1 / -1; }
+
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .stat:nth-child(3) { border-left: 0; }
+  .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
+
+  .steps { grid-template-columns: repeat(2, 1fr); gap: 40px 22px; }
+  .benefit-grid { grid-template-columns: repeat(2, 1fr); }
+  .contact-grid { grid-template-columns: 1fr 1fr; }
+  .contact-card--wide { grid-column: 1 / -1; }
+}
+
+/* ---------- Tablet portrait ---------- */
+@media (max-width: 860px) {
+  :root { --cut: 14px; }
+
+  /* Hero: stacked, visual becomes a backdrop element behind text */
+  .hero { justify-content: flex-end; padding-top: calc(var(--header-h) + 36vw); padding-bottom: 130px; }
+  .hero__inner { grid-template-columns: 1fr; }
+  .hero__visual {
+    /* Centred horizontally with auto margins (GSAP owns `transform` during the intro) */
+    position: absolute; left: 0; right: 0; margin-inline: auto; justify-self: auto;
+    top: calc(var(--header-h) - 10px); width: 72vw; max-width: 560px; z-index: 0; pointer-events: none;
+  }
+  .hero__visual-art { opacity: .55; }
+  .hero__badge { display: none; }
+  .hero__content { max-width: 640px; }
+  .hero__word { font-size: 38vw; bottom: 10vh; }
+  .hero__meta { flex-wrap: wrap; justify-content: flex-start; row-gap: 8px; bottom: 26px; }
+  .hero__meta .scroll-cue { display: none; }
+
+  .section-head--split { grid-template-columns: 1fr; gap: 22px; }
+
+  .split, .split--reverse, .eco, .network__inner, .editorial, .ops-row, .vertical, .district, .form-wrap, .page-hero__inner, .cta-band__inner {
+    grid-template-columns: 1fr;
+  }
+  .split--reverse .split__media, .ops-row:nth-child(even) .ops-row__media, .vertical:nth-child(even) .vertical__media { order: 0; }
+  .split__stamp { right: 16px; bottom: -28px; width: 120px; height: 120px; }
+  .split__stamp strong { font-size: 2.2rem; }
+  .split__offset { left: -12px; top: -12px; }
+
+  .cap-grid { grid-template-columns: 1fr; gap: 18px; }
+  .cap-card { display: grid; grid-template-columns: 42% 1fr; }
+  .cap-card__media { aspect-ratio: auto; min-height: 100%; }
+  .cap-card__body { padding: 24px; }
+
+  .feature-grid { grid-template-columns: repeat(2, 1fr); }
+
+  .eco__panel { min-height: 0; }
+  .network__inner .india-map { order: -1; max-width: 440px; }
+
+  .editorial__sticky, .form-wrap__intro { position: static; }
+  .page-hero__aside { padding-left: 20px; }
+
+  .vm-grid { grid-template-columns: 1fr; }
+  .principles { grid-template-columns: 1fr; }
+  .principle:nth-child(odd), .principle:nth-child(even) { padding-inline: 0; border-left: 0; }
+
+  .aud-grid { grid-template-columns: repeat(2, 1fr); }
+  .aud:last-child { grid-column: 1 / -1; }
+
+  .cta-band__actions { grid-template-columns: 1fr 1fr; }
+  .map-embed { aspect-ratio: 4 / 3; }
+}
+
+/* ---------- Phone ---------- */
+@media (max-width: 640px) {
+  :root { --header-h: 68px; --section-y: 76px; }
+  body { font-size: .97rem; }
+  .nav__logo img, .is-scrolled .nav__logo img { height: 44px; }
+  .site-header.is-scrolled { --header-h: 64px; }
+  .nav__cta { display: none; }
+  .nav__toggle { width: 46px; height: 46px; }
+
+  .btn { min-height: 52px; padding: 0 22px; font-size: .88rem; }
+
+  .hero { min-height: auto; padding-top: calc(var(--header-h) + 56vw); padding-bottom: 110px; }
+  .hero__visual { top: calc(var(--header-h) + 4px); width: 88vw; }
+  .hero__visual-art { opacity: .45; }
+  .hero .eyebrow { flex-wrap: wrap; row-gap: 6px; }
+  .hero__title { font-size: clamp(2.6rem, 12.4vw, 3.6rem); }
+  .hero__ctas { display: grid; grid-template-columns: 1fr; }
+  .hero__ctas .btn { width: 100%; }
+  .hero__meta p:nth-child(2) { display: none; }
+
+  .eyebrow { font-size: .74rem; letter-spacing: .22em; gap: 10px; }
+  .eyebrow::before { width: 24px; }
+
+  .facts { grid-template-columns: 1fr; }
+
+  .cap-card { display: flex; flex-direction: column; }
+  .cap-card__media { aspect-ratio: 16 / 10; min-height: 0; }
+
+  .feature-grid { grid-template-columns: 1fr; }
+  .feature { grid-template-columns: 56px 1fr; column-gap: 18px; row-gap: 6px; }
+  .feature__top { grid-row: span 2; align-items: flex-start; }
+  .feature__icon { width: 52px; height: 52px; }
+  .feature__idx { display: none; }
+
+  /* Ecosystem: tighter diagram */
+  .eco__node { --dot: 46px; width: 84px; gap: 6px; }
+  .eco__dot .lucide, .eco__dot [data-lucide] { width: 20px; height: 20px; }
+  .eco__label { font-size: .66rem; letter-spacing: .06em; }
+  .eco__diagram { max-width: 360px; }
+
+  .network__ratio { gap: 14px; }
+  .india-map { margin-bottom: 44px; }
+  .map-legend { top: calc(100% + 14px); right: 0; left: 0; grid-auto-flow: column; justify-content: center; gap: 18px; font-size: .68rem; }
+
+  .stats { grid-template-columns: 1fr 1fr; }
+  .stat { padding: 28px 16px; }
+  .stat__desc { display: none; }
+
+  .cta-band__actions { grid-template-columns: 1fr; }
+
+  .footer-top { flex-direction: column; align-items: flex-start; }
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 36px 20px; }
+  .footer-brand { display: block; }
+  .footer-brand p { margin: 18px 0 20px; }
+  .footer-bottom { flex-direction: column; align-items: flex-start; }
+  .footer-bottom .to-top { position: absolute; right: 0; top: 20px; }
+
+  .page-hero__aside { border-left: 0; padding-left: 0; border-top: 2px solid var(--red); padding-top: 20px; }
+
+  .steps, .benefit-grid, .contact-grid { grid-template-columns: 1fr; }
+  .contact-card--wide { grid-column: auto; }
+  .phone-list { grid-template-columns: 1fr; }
+
+  .district__visual { padding: 16px; gap: 6px; }
+
+  .form-grid { grid-template-columns: 1fr; }
+  .form-card { padding: 26px 18px; margin-inline: calc(var(--gutter) * -1 + 8px); }
+  .form-foot .btn { width: 100%; }
+
+  .aud-grid { grid-template-columns: 1fr; }
+  .aud { grid-template-columns: 40px 1fr; column-gap: 16px; }
+  .aud .lucide, .aud [data-lucide] { grid-row: span 2; }
+  .aud:last-child { grid-column: auto; }
+
+  .wa-float { right: 14px; bottom: 14px; width: 52px; height: 52px; }
+  .map-embed { aspect-ratio: auto; min-height: 420px; }
+  .ops-nav { top: var(--header-h); }
+  .timeline__item { gap: 20px; }
+}
+
+/* ---------- Small phones ---------- */
+@media (max-width: 380px) {
+  .hero__title { font-size: 2.45rem; }
+  .h-section { font-size: 2rem; }
+  .eco__node { width: 72px; }
+  .eco__label { font-size: .6rem; }
+  .stat__num { font-size: 2.6rem; }
+  .stat__num--text { font-size: 2rem; }
+  .footer-grid { grid-template-columns: 1fr; }
+}
+
+/* ---------- Touch devices: no hover lifts that stick ---------- */
+@media (hover: none) {
+  .cap-card:hover, .vm-card:hover, .benefit:hover { transform: none; }
+  .feature:hover { background: var(--light); color: var(--ink); }
+  .feature:hover p { color: var(--ink-muted); }
+  .feature:hover .feature__icon { background: var(--ink); transform: none; }
+}
+
+/* ---------- Large screens ---------- */
+@media (min-width: 1680px) {
+  :root { --container: 1480px; }
+}
+
+/* ---------- Print ---------- */
+@media print {
+  .site-header, .mnav, .wa-float, .page-transition, .preloader, .scroll-progress, .ticker, .hero__bg { display: none !important; }
+  body { background: #fff; color: #000; }
+}

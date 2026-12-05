@@ -1,0 +1,13 @@
+{
+  "name": "GY Electric Co.",
+  "short_name": "GY Electric",
+  "description": "Importer, manufacturer and trader of electric scooter spare parts.",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#0B0B12",
+  "theme_color": "#0B0B12",
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
