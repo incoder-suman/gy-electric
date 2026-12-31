@@ -18,8 +18,16 @@
     try { return method === 'get' ? sessionStorage.getItem(key) : method === 'set' ? sessionStorage.setItem(key, val) : sessionStorage.removeItem(key); }
     catch (e) { return null; }
   }
-  function telHref(n) { return 'tel:+91' + String(n).replace(/\D/g, ''); }
-  function waNumber() { return ((C.whatsapp && C.whatsapp.number) || '').replace(/\D/g, ''); }
+  /* Normalised contact numbers + renderer, provided by js/components.js */
+  var CT = window.GY_CONTACTS || { list: [], html: function () { return ''; } };
+  /* WhatsApp number from js/config.js (WHATSAPP_NUMBER). Valid only when it is
+     digits in international format (country code + number, 11–15 digits).
+     The placeholder or anything malformed counts as "not configured". */
+  function waNumber() {
+    var raw = String((C.whatsapp && C.whatsapp.number) || '').trim();
+    var digits = raw.replace(/[\s-]/g, '').replace(/^\+/, '');
+    return /^[1-9]\d{10,14}$/.test(digits) ? digits : '';
+  }
   function waLink(text) {
     var n = waNumber();
     return n ? 'https://wa.me/' + n + '?text=' + encodeURIComponent(text || (C.whatsapp && C.whatsapp.defaultMessage) || '') : '';
@@ -31,30 +39,34 @@
 
   /* ---------- Config-driven content ---------- */
   function applyConfig() {
-    var phones = C.phones || [];
-
-    // WhatsApp buttons: shown only when an official number is configured
+    // WhatsApp buttons (floating button, footer, contact card). Always visible;
+    // without a configured number a click shows a notice instead of a broken link.
     var wa = waLink();
     $$('[data-whatsapp]').forEach(function (el) {
-      if (!wa) { el.hidden = true; return; }
       var msg = el.getAttribute('data-whatsapp');
-      el.href = waLink(msg || undefined);
       el.hidden = false;
+      if (wa) { el.href = waLink(msg || undefined); el.removeAttribute('aria-disabled'); }
+      else { el.href = '#'; el.setAttribute('data-wa-missing', ''); }
     });
     $$('[data-whatsapp-fallback]').forEach(function (el) { el.hidden = !!wa; });
-    if (!wa && window.console) console.info('[GY Electric] WhatsApp buttons hidden: set GY_CONFIG.whatsapp.number in js/config.js');
+    if (!wa && window.console) console.info('[GY Electric] WhatsApp number not configured: set WHATSAPP_NUMBER in js/config.js');
 
     // Full phone list (contact page)
     $$('[data-phone-list]').forEach(function (list) {
-      list.innerHTML = phones.map(function (p, i) {
-        return '<li><a href="' + telHref(p) + '" aria-label="Call ' + p + '"><span>' + p + ' ' +
-          (i === 0 ? '<small>Primary</small>' : '') + '</span><i data-lucide="phone-call" aria-hidden="true"></i></a></li>';
+      list.innerHTML = CT.list.map(function (c, i) {
+        return '<li class="cnum">' + CT.html(c, { icon: 'phone-call', extra: i === 0 ? ' <small>Primary</small>' : '' }) + '</li>';
       }).join('');
     });
+    // Primary call buttons (Contact hero, Dealer page) + WhatsApp button if that number is verified
+    var primary = CT.list[0];
     $$('[data-phone-primary]').forEach(function (el) {
-      if (!phones[0]) return;
-      el.href = telHref(phones[0]);
-      var t = $('[data-phone-text]', el); if (t) t.textContent = phones[0];
+      if (!primary) return;
+      el.href = primary.tel;
+      el.setAttribute('aria-label', 'Call ' + primary.display);
+      var t = $('[data-phone-text]', el); if (t) t.textContent = primary.display;
+      if (primary.wa && !(el.nextElementSibling && el.nextElementSibling.hasAttribute('data-phone-wa'))) {
+        el.insertAdjacentHTML('afterend', '<a class="btn btn--ghost btn--wa-direct" data-phone-wa href="' + primary.wa + '" target="_blank" rel="noopener" aria-label="WhatsApp ' + escapeHTML(primary.display) + '">' + CT.waSvg + '<span>WhatsApp</span></a>');
+      }
     });
 
     // Optional email
@@ -114,7 +126,7 @@
       if (e.key === 'Escape' && root.classList.contains('menu-open')) { setOpen(false); toggle.focus(); }
     });
     $$('a', menu).forEach(function (a) { a.addEventListener('click', function () { setOpen(false); }); });
-    window.addEventListener('resize', function () { if (window.innerWidth > 1100 && root.classList.contains('menu-open')) setOpen(false); });
+    window.addEventListener('resize', function () { if (window.innerWidth > 1240 && root.classList.contains('menu-open')) setOpen(false); });
   }
 
   /* ---------- Page transitions ---------- */
@@ -328,15 +340,34 @@
     input.setAttribute('aria-invalid', err ? 'true' : 'false');
     return !err;
   }
+  /* WhatsApp message templates — field order and wording as agreed */
+  var TEMPLATES = {
+    contact: {
+      title: 'New Website Enquiry – GY ELECTRIC CO.',
+      fields: [['Name', 'name'], ['Mobile', 'mobile'], ['Email', 'email'], ['Company', 'company'], ['Subject', 'subject'], ['Message', 'message']]
+    },
+    dealer: {
+      title: 'New Business Partnership Enquiry – GY ELECTRIC CO.',
+      fields: [['Name', 'name'], ['Company', 'company'], ['Mobile', 'mobile'], ['Email', 'email'], ['City', 'city'], ['State', 'state'], ['Business Type', 'business_type'], ['Message', 'message']]
+    }
+  };
+  function formatMobile(v) {
+    var d = String(v).replace(/\D/g, '');
+    if (d.length === 12 && d.indexOf('91') === 0) d = d.slice(2);
+    if (d.length === 11 && d.charAt(0) === '0') d = d.slice(1);
+    return d.length === 10 ? '+91 ' + d.slice(0, 5) + ' ' + d.slice(5) : String(v).trim();
+  }
   function buildMessage(form) {
-    var lines = ['*' + (form.getAttribute('data-form-name') || 'Website Enquiry') + '* — GY Electric website', ''];
-    $$('input, select, textarea', form).forEach(function (el) {
-      if (!el.name || el.type === 'hidden' || el.closest('.field--hp') || !el.value.trim()) return;
-      var label = $('label[for="' + el.id + '"]', form);
-      var name = label ? label.textContent.replace('*', '').trim() : el.name;
-      lines.push(name + ': ' + el.value.trim());
+    var t = TEMPLATES[form.getAttribute('data-form-type')] || TEMPLATES.contact;
+    var lines = [t.title];
+    t.fields.forEach(function (f) {
+      var el = form.elements[f[1]];
+      var v = el ? String(el.value).replace(/\s+$/g, '').replace(/^\s+/g, '') : '';
+      if (f[1] === 'mobile' && v) v = formatMobile(v);
+      lines.push(f[0] + ': ' + (v || 'Not provided'));
     });
-    return lines.join('\n');
+    lines.push('Source: ' + ((C.whatsapp && C.whatsapp.source) || 'GY Electric Official Website'));
+    return lines.join('\n\n');
   }
   function showStatus(form, type, title, html) {
     var box = $('[data-form-status]', form);
@@ -348,61 +379,126 @@
     box.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
   }
   function phonesHTML() {
-    return '<span class="phone-inline">' + (C.phones || []).slice(0, 3).map(function (p) {
-      return '<a href="' + telHref(p) + '">' + escapeHTML(p) + '</a>';
+    return '<span class="phone-inline">' + CT.list.slice(0, 3).map(function (c) {
+      return '<a href="' + c.tel + '">' + escapeHTML(c.display) + '</a>';
     }).join('') + '</span>';
   }
+  var WA_ICON = '<svg class="wa-icon" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16.04 3C8.86 3 3.02 8.83 3.02 16c0 2.3.6 4.53 1.74 6.5L3 29l6.68-1.74A13 13 0 0 0 16.04 29C23.2 29 29 23.17 29 16S23.2 3 16.04 3Zm0 23.7c-2 0-3.94-.53-5.64-1.54l-.4-.24-3.96 1.03 1.06-3.86-.26-.4A10.66 10.66 0 0 1 5.36 16c0-5.9 4.8-10.7 10.68-10.7 5.9 0 10.66 4.8 10.66 10.7 0 5.9-4.78 10.7-10.66 10.7Zm5.86-8c-.32-.16-1.9-.94-2.2-1.04-.3-.12-.5-.16-.72.16-.2.32-.82 1.04-1 1.24-.2.22-.38.24-.7.08-.32-.16-1.36-.5-2.58-1.6-.96-.86-1.6-1.9-1.8-2.22-.18-.32-.02-.5.14-.66.14-.14.32-.38.48-.56.16-.2.22-.32.32-.54.1-.22.06-.4-.02-.56-.08-.16-.72-1.74-.98-2.38-.26-.62-.52-.54-.72-.54h-.6c-.22 0-.56.08-.86.4-.3.32-1.12 1.1-1.12 2.68 0 1.58 1.16 3.1 1.32 3.32.16.22 2.26 3.46 5.48 4.84.76.34 1.36.54 1.84.68.76.24 1.46.2 2 .12.62-.08 1.9-.78 2.16-1.52.28-.76.28-1.4.2-1.54-.08-.14-.3-.22-.62-.38Z"/></svg>';
+
+  /* Enquiry forms → validated → formatted WhatsApp message (no backend).
+     Opening WhatsApp is NOT a confirmed submission: the visitor must press
+     Send in WhatsApp, so no success message is shown. */
   function initForms() {
     $$('form[data-enquiry-form]').forEach(function (form) {
       var inputs = $$('input, select, textarea', form).filter(function (el) { return !el.closest('.field--hp'); });
       inputs.forEach(function (el) {
         el.addEventListener('blur', function () { if (el.value.trim() || el.closest('.field').classList.contains('is-invalid')) validateField(el); });
         el.addEventListener('input', function () { if (el.closest('.field').classList.contains('is-invalid')) validateField(el); });
+        el.addEventListener('change', function () { if (el.tagName === 'SELECT') validateField(el); });
       });
 
       form.addEventListener('submit', function (e) {
         e.preventDefault();
-        var ok = inputs.map(validateField).every(Boolean);
-        if (!ok) {
+        var btn = $('[type="submit"]', form);
+        if (btn.classList.contains('is-loading')) return;
+
+        var results = inputs.map(validateField);
+        var bad = results.filter(function (r) { return !r; }).length;
+        if (bad) {
           var firstBad = $('.is-invalid input, .is-invalid select, .is-invalid textarea', form);
+          showStatus(form, 'error', 'Please check the form',
+            bad === 1 ? 'One field needs your attention — see the highlighted field.' : bad + ' fields need your attention — see the highlighted fields.');
           if (firstBad) firstBad.focus();
           return;
         }
         var hp = $('.field--hp input', form);
         if (hp && hp.value) return; // bot
 
-        var btn = $('[type="submit"]', form);
-        var endpoint = C.forms && C.forms.endpoint;
-        var message = buildMessage(form);
-
-        if (endpoint) {
-          btn.classList.add('is-loading'); btn.disabled = true;
-          var fd = new FormData(form);
-          fd.append('_subject', form.getAttribute('data-form-name') || 'Website Enquiry');
-          fetch(endpoint, { method: 'POST', body: fd, headers: { Accept: 'application/json' } })
-            .then(function (r) {
-              if (!r.ok) throw new Error(r.status);
-              form.reset();
-              showStatus(form, 'success', 'Thank you — enquiry received', 'Our team will contact you shortly. For urgent requirements, call ' + phonesHTML());
-            })
-            .catch(function () {
-              showStatus(form, 'error', 'Could not send your enquiry', 'Please try again, or call us directly: ' + phonesHTML());
-            })
-            .then(function () { btn.classList.remove('is-loading'); btn.disabled = false; });
+        var url = waLink(buildMessage(form));
+        if (!url) {
+          showStatus(form, 'error', 'WhatsApp enquiry is not available yet',
+            'Our official WhatsApp number is still being set up, so this enquiry cannot be sent right now. Please call our team on ' + phonesHTML());
           return;
         }
 
-        var wa = waLink(message);
-        if (wa) {
-          window.open(wa, '_blank', 'noopener');
-          showStatus(form, 'success', 'Almost done — send it on WhatsApp', 'Your enquiry details have been opened in WhatsApp. Press send to deliver them to our team. You can also call ' + phonesHTML());
-          return;
+        // Processing state, then hand over to WhatsApp
+        btn.classList.add('is-loading'); btn.setAttribute('aria-busy', 'true');
+        showStatus(form, 'info', 'Your enquiry is ready',
+          'Your enquiry is ready. Please send the pre-filled WhatsApp message to complete your submission.' +
+          '</p><p class="form-status__note">WhatsApp opens in a new tab or in the WhatsApp app. Your enquiry is only delivered after you press <b>Send</b> in WhatsApp.</p>' +
+          '<p><a class="btn btn--whatsapp btn--sm" href="' + url + '" target="_blank" rel="noopener" data-wa-open>' + WA_ICON + '<span>Open WhatsApp</span></a>');
+        var win = null;
+        try { win = window.open(url, '_blank'); } catch (err) { win = null; }
+        if (win) { try { win.opener = null; } catch (err) { /* cross-origin */ } }
+        else {
+          // Pop-up blocked: the "Open WhatsApp" button in the message is the way through
+          var note = $('.form-status__note', form);
+          if (note) note.innerHTML = 'Your browser blocked WhatsApp from opening automatically. Tap <b>Open WhatsApp</b> below, then press <b>Send</b> in WhatsApp.';
         }
-
-        // No backend configured: guide the visitor to call
-        showStatus(form, 'info', 'Please call us to complete your enquiry', 'Our online enquiry service is being set up. Please call our team with your details on ' + phonesHTML());
+        setTimeout(function () { btn.classList.remove('is-loading'); btn.removeAttribute('aria-busy'); }, 1600);
       });
     });
+  }
+
+  /* WhatsApp buttons without a configured number → explain instead of opening an invalid link */
+  function initWhatsAppNotice() {
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('[data-wa-missing]');
+      if (!a) return;
+      e.preventDefault();
+      toast('WhatsApp is not available yet', 'Our official WhatsApp number is being set up. Please call us on ' + phonesHTML());
+    });
+  }
+  var toastTimer;
+  function toast(title, html) {
+    var t = $('[data-toast]');
+    if (!t) {
+      t = document.createElement('div');
+      t.className = 'toast'; t.setAttribute('data-toast', ''); t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite');
+      document.body.appendChild(t);
+    }
+    t.innerHTML = '<button class="toast__close" type="button" aria-label="Close message">&times;</button><strong>' + title + '</strong><p>' + html + '</p>';
+    $('.toast__close', t).addEventListener('click', function () { t.classList.remove('is-visible'); });
+    requestAnimationFrame(function () { t.classList.add('is-visible'); });
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('is-visible'); }, 7000);
+  }
+
+  /* Floating WhatsApp button: keep it clear of forms (small screens) and the footer "back to top" button */
+  function initWaFloat() {
+    var fl = $('.wa-float');
+    if (!fl || !('IntersectionObserver' in window)) return;
+    var forms = $$('form[data-enquiry-form]');
+    var small = window.matchMedia('(max-width: 860px)');
+    var formVisible = false;
+    if (forms.length) {
+      var io = new IntersectionObserver(function (en) {
+        en.forEach(function (x) { x.target.__vis = x.isIntersecting; });
+        formVisible = forms.some(function (f) { return f.__vis; });
+        fl.classList.toggle('is-tucked', formVisible && small.matches);
+      }, { threshold: 0.05 });
+      forms.forEach(function (f) { io.observe(f); });
+    }
+    // Near the page end, lift the button just enough to clear the footer "back to top" button
+    var top = $('.to-top'), fb = $('.footer-bottom'), near = false, tick = false;
+    function lift() {
+      tick = false;
+      var need = 0;
+      if (near && top) {
+        var t = top.getBoundingClientRect();
+        var cs = getComputedStyle(fl);
+        var h = fl.offsetHeight, bottom = window.innerHeight - parseFloat(cs.bottom), right = window.innerWidth - parseFloat(cs.right);
+        var overlapX = t.right > right - fl.offsetWidth - 8 && t.left < right + 8;
+        if (overlapX && t.bottom > bottom - h - 12) need = Math.max(0, bottom - t.top + 12);
+      }
+      fl.style.setProperty('--wa-lift', need + 'px');
+    }
+    function queue() { if (!tick) { tick = true; requestAnimationFrame(lift); } }
+    if (fb) {
+      new IntersectionObserver(function (en) { near = en[0].isIntersecting; queue(); }, { rootMargin: '0px 0px 120px 0px' }).observe(fb);
+      window.addEventListener('scroll', function () { if (near) queue(); }, { passive: true });
+      window.addEventListener('resize', queue);
+    }
   }
 
   /* ---------- Misc ---------- */
@@ -429,6 +525,8 @@
   initSubnav();
   initMap();
   initForms();
+  initWhatsAppNotice();
+  initWaFloat();
   initMisc();
   initPreloader();
   // Icons inserted later (phone list etc.)

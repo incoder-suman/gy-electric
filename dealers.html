@@ -7,7 +7,7 @@
   <meta name="description" content="Become a GY Electric Co. distributor or dealer for electric scooter spare parts. One District, One Distributor — apply for your district partnership today.">
   <link rel="canonical" href="https://www.your-domain.com/dealers.html">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta name="theme-color" content="#0B0B12">
+  <meta name="theme-color" content="#111111">
   <meta name="format-detection" content="telephone=no">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="GY Electric Co.">
@@ -116,7 +116,7 @@
     </section>
 
     <!-- PROCESS -->
-    <section class="section section--tight" aria-labelledby="proc-title">
+    <section class="section section--dark section--tight" aria-labelledby="proc-title">
       <div class="container">
         <div class="section-head">
           <p class="eyebrow"><b>03</b> How it works</p>
@@ -146,35 +146,36 @@
             <h3 class="h-card">Distributor / Dealer Enquiry</h3>
             <p>Fields marked <span class="text-red">*</span> are required.</p>
           </div>
-          <form data-enquiry-form data-form-name="Distributor / Dealer Enquiry" novalidate>
+          <form data-enquiry-form data-form-type="dealer" data-form-name="Distributor / Dealer Enquiry" novalidate>
             <div class="form-grid">
               <div class="field">
-                <label for="p-name">Full Name<span class="req">*</span></label>
-                <input id="p-name" name="name" type="text" autocomplete="name" required minlength="2" placeholder="Your name">
+                <label for="p-name">Full Name<span class="req" aria-hidden="true">*</span></label>
+                <input id="p-name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="80" placeholder="Your full name">
                 <span class="field__error" role="alert"></span>
               </div>
               <div class="field">
-                <label for="p-company">Company Name<span class="req">*</span></label>
-                <input id="p-company" name="company" type="text" autocomplete="organization" required placeholder="Business / firm name">
+                <label for="p-company">Company Name<span class="req" aria-hidden="true">*</span></label>
+                <input id="p-company" name="company" type="text" autocomplete="organization" required minlength="2" maxlength="120" placeholder="Business / firm name">
                 <span class="field__error" role="alert"></span>
               </div>
               <div class="field">
-                <label for="p-mobile">Mobile Number<span class="req">*</span></label>
-                <input id="p-mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel" required data-validate="mobile" placeholder="10-digit mobile">
+                <label for="p-mobile">Mobile Number<span class="req" aria-hidden="true">*</span></label>
+                <input id="p-mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel" required data-validate="mobile" maxlength="16" placeholder="10-digit mobile number" aria-describedby="p-mobile-hint">
+                <span class="field__hint" id="p-mobile-hint">Indian mobile, e.g. 98XXXXXXXX</span>
                 <span class="field__error" role="alert"></span>
               </div>
               <div class="field">
-                <label for="p-email">Email</label>
-                <input id="p-email" name="email" type="email" autocomplete="email" placeholder="you@company.com">
+                <label for="p-email">Email Address <span class="opt">(optional)</span></label>
+                <input id="p-email" name="email" type="email" autocomplete="email" maxlength="120" placeholder="you@company.com">
                 <span class="field__error" role="alert"></span>
               </div>
               <div class="field">
-                <label for="p-city">City / District<span class="req">*</span></label>
-                <input id="p-city" name="city" type="text" autocomplete="address-level2" required placeholder="Your city or district">
+                <label for="p-city">City<span class="req" aria-hidden="true">*</span></label>
+                <input id="p-city" name="city" type="text" autocomplete="address-level2" required minlength="2" maxlength="80" placeholder="Your city">
                 <span class="field__error" role="alert"></span>
               </div>
               <div class="field">
-                <label for="p-state">State<span class="req">*</span></label>
+                <label for="p-state">State<span class="req" aria-hidden="true">*</span></label>
                 <select id="p-state" name="state" required>
                   <option value="">Select state / UT</option>
                   <option>Andhra Pradesh</option><option>Arunachal Pradesh</option><option>Assam</option><option>Bihar</option><option>Chhattisgarh</option><option>Goa</option><option>Gujarat</option><option>Haryana</option><option>Himachal Pradesh</option><option>Jharkhand</option><option>Karnataka</option><option>Kerala</option><option>Madhya Pradesh</option><option>Maharashtra</option><option>Manipur</option><option>Meghalaya</option><option>Mizoram</option><option>Nagaland</option><option>Odisha</option><option>Punjab</option><option>Rajasthan</option><option>Sikkim</option><option>Tamil Nadu</option><option>Telangana</option><option>Tripura</option><option>Uttar Pradesh</option><option>Uttarakhand</option><option>West Bengal</option>
@@ -183,21 +184,21 @@
                 <span class="field__error" role="alert"></span>
               </div>
               <div class="field field--full">
-                <label for="p-type">Business Type<span class="req">*</span></label>
+                <label for="p-type">Business Type<span class="req" aria-hidden="true">*</span></label>
                 <select id="p-type" name="business_type" required>
                   <option value="">Select business type</option>
+                  <option>Dealer</option>
                   <option>Distributor</option>
-                  <option>Electric Scooter Dealer</option>
-                  <option>Spare Parts Trader / Retailer</option>
-                  <option>OEM / Manufacturer</option>
-                  <option>Service Workshop</option>
+                  <option>Wholesaler</option>
+                  <option>OEM</option>
+                  <option>Trader</option>
                   <option>Other</option>
                 </select>
                 <span class="field__error" role="alert"></span>
               </div>
               <div class="field field--full">
-                <label for="p-message">Message</label>
-                <textarea id="p-message" name="message" rows="5" placeholder="Tell us about your business, current brands and the district you want to cover"></textarea>
+                <label for="p-message">Message <span class="opt">(optional)</span></label>
+                <textarea id="p-message" name="message" rows="5" maxlength="1500" placeholder="Tell us about your business, current brands and the district you want to cover"></textarea>
                 <span class="field__error" role="alert"></span>
               </div>
               <div class="field field--hp" aria-hidden="true">
@@ -206,8 +207,8 @@
               </div>
             </div>
             <div class="form-foot">
-              <small>Your details are used only to respond to your enquiry.</small>
-              <button class="btn btn--primary" type="submit"><span>Submit Enquiry</span><i data-lucide="send" aria-hidden="true"></i></button>
+              <small><span class="req" aria-hidden="true">*</span> Required fields. Submitting opens WhatsApp with your enquiry pre-filled — press <b>Send</b> in WhatsApp to deliver it.</small>
+              <button class="btn btn--primary btn--wa-submit" type="submit"><svg class="wa-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16.04 3C8.86 3 3.02 8.83 3.02 16c0 2.3.6 4.53 1.74 6.5L3 29l6.68-1.74A13 13 0 0 0 16.04 29C23.2 29 29 23.17 29 16S23.2 3 16.04 3Zm0 23.7c-2 0-3.94-.53-5.64-1.54l-.4-.24-3.96 1.03 1.06-3.86-.26-.4A10.66 10.66 0 0 1 5.36 16c0-5.9 4.8-10.7 10.68-10.7 5.9 0 10.66 4.8 10.66 10.7 0 5.9-4.78 10.7-10.66 10.7Zm5.86-8c-.32-.16-1.9-.94-2.2-1.04-.3-.12-.5-.16-.72.16-.2.32-.82 1.04-1 1.24-.2.22-.38.24-.7.08-.32-.16-1.36-.5-2.58-1.6-.96-.86-1.6-1.9-1.8-2.22-.18-.32-.02-.5.14-.66.14-.14.32-.38.48-.56.16-.2.22-.32.32-.54.1-.22.06-.4-.02-.56-.08-.16-.72-1.74-.98-2.38-.26-.62-.52-.54-.72-.54h-.6c-.22 0-.56.08-.86.4-.3.32-1.12 1.1-1.12 2.68 0 1.58 1.16 3.1 1.32 3.32.16.22 2.26 3.46 5.48 4.84.76.34 1.36.54 1.84.68.76.24 1.46.2 2 .12.62-.08 1.9-.78 2.16-1.52.28-.76.28-1.4.2-1.54-.08-.14-.3-.22-.62-.38Z"/></svg><span>Submit via WhatsApp</span></button>
             </div>
             <div class="form-status" data-form-status role="status" aria-live="polite"></div>
           </form>
@@ -217,7 +218,7 @@
   </main>
 
   <div id="site-footer"></div>
-  <noscript><nav class="container" aria-label="Site"><a href="index.html">Home</a> · <a href="about.html">About Us</a> · <a href="infrastructure.html">Infrastructure</a> · <a href="business.html">Our Business</a> · <a href="dealers.html">Become a Distributor</a> · <a href="contact.html">Contact Us</a></nav></noscript>
+  <noscript><nav class="container" aria-label="Site"><a href="index.html">Home</a> · <a href="about.html">About Us</a> · <a href="infrastructure.html">Infrastructure</a> · <a href="business.html">Our Business</a> · <a href="products.html">Products Catalogue</a> · <a href="dealers.html">Become a Distributor</a> · <a href="contact.html">Contact Us</a></nav></noscript>
 
   <script src="js/config.js"></script>
   <script src="js/components.js"></script>

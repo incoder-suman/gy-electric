@@ -24,7 +24,7 @@
 .preloader { display: none; }
 .is-preloading .preloader {
   position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center;
-  background: var(--bg);
+  background: var(--black);
 }
 .is-preloading body { overflow: hidden; }
 .preloader__grid {
@@ -44,13 +44,13 @@
   animation: preloader-shine 1.2s var(--ease) 1s both;
 }
 .preloader__bar { width: min(260px, 60vw); height: 2px; background: var(--line-2); overflow: hidden; }
-.preloader__bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--red), var(--gold)); transform-origin: left; animation: preloader-bar 1.6s var(--ease-io) .1s both; }
-.preloader__motto { font-family: var(--f-head); text-transform: uppercase; letter-spacing: .4em; font-size: .78rem; color: var(--gold); animation: fade-up .8s var(--ease) .7s both; }
+.preloader__bar span { display: block; height: 100%; background: var(--red); transform-origin: left; animation: preloader-bar 1.6s var(--ease-io) .1s both; }
+.preloader__motto { font-family: var(--f-head); text-transform: uppercase; letter-spacing: .4em; font-size: .78rem; color: var(--white); animation: fade-up .8s var(--ease) .7s both; }
 .preloader.is-done { clip-path: inset(0 0 100% 0); transition: clip-path .9s var(--ease-io); }
 
 /* ---------- Page transitions ---------- */
 .page-transition { position: fixed; inset: 0; z-index: 900; pointer-events: none; visibility: hidden; }
-.page-transition__panel { position: absolute; inset: 0; background: var(--bg); transform: translateY(100%); }
+.page-transition__panel { position: absolute; inset: 0; background: var(--black); transform: translateY(100%); }
 .page-transition__panel--red { background: var(--red); }
 .page-transition__logo { position: absolute; left: 50%; top: 50%; width: 180px; transform: translate(-50%, -50%); opacity: 0; }
 
@@ -70,7 +70,7 @@
 
 /* Cover content while the next page's reveal is pending */
 .is-entering:not(.is-revealing-page) body::after {
-  content: ''; position: fixed; inset: 0; z-index: 899; background: var(--bg);
+  content: ''; position: fixed; inset: 0; z-index: 899; background: var(--black);
 }
 
 /* ---------- Pre-animation states ----------

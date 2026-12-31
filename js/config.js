@@ -5,6 +5,20 @@
    Every page reads these values (header, footer, contact page, forms,
    WhatsApp buttons and structured links).
    ===================================================================== */
+
+/* =====================================================================
+   >>> OFFICIAL WHATSAPP NUMBER — REPLACE BEFORE LAUNCH <<<
+   ---------------------------------------------------------------------
+   Used by BOTH enquiry forms (Contact Us, Dealer / Distributor), the
+   floating WhatsApp button and every "WhatsApp" button on the site.
+   Format: country code + number, digits only — no "+", spaces or dashes.
+     India example:  '91XXXXXXXXXX'  (91 followed by the 10-digit mobile)
+   Only use the number the company has CONFIRMED as its WhatsApp Business
+   number. While this placeholder is in place, WhatsApp buttons and forms
+   show a clear "not available yet" message instead of opening WhatsApp.
+   ===================================================================== */
+var WHATSAPP_NUMBER = 'REPLACE_WITH_OFFICIAL_WHATSAPP_NUMBER';
+
 window.GY_CONFIG = {
   company: {
     name: 'GY ELECTRIC CO.',
@@ -13,40 +27,47 @@ window.GY_CONFIG = {
     sisterConcern: 'CY International Pvt. Ltd.'
   },
 
-  /* -------------------------------------------------------------------
-     WHATSAPP
-     Set the company's OFFICIAL WhatsApp Business number here, in
-     international format WITHOUT "+", spaces or dashes.
-     Example: '919711223311'
-     While this is empty, all WhatsApp buttons stay hidden and enquiry
-     forms will not use WhatsApp.
-     ------------------------------------------------------------------- */
+  /* WhatsApp — the number is set once in WHATSAPP_NUMBER above. */
   whatsapp: {
-    number: '',
-    defaultMessage: 'Hello GY Electric Co., I would like to make a business enquiry.'
+    number: WHATSAPP_NUMBER,
+    /* Pre-filled text for the floating button and general WhatsApp buttons */
+    defaultMessage: 'Hello GY Electric Co., I would like to make a general business enquiry.',
+    /* Last line of every form enquiry message */
+    source: 'GY Electric Official Website'
   },
 
   /* -------------------------------------------------------------------
-     ENQUIRY FORMS
-     Optional: a form backend URL that accepts POST (FormData) and
-     returns 2xx on success — e.g. Formspree, Web3Forms, Getform or your
-     own PHP/serverless endpoint. When set, forms submit here.
-     When empty, forms fall back to WhatsApp (if configured above),
-     otherwise visitors are shown the phone numbers to call.
+     PRODUCT CATALOGUE PDF
+     The single, original catalogue file used by every download button
+     (header, footer, home page, products page). The file name contains
+     two spaces after "Inner", so the path is URL-encoded here.
      ------------------------------------------------------------------- */
-  forms: {
-    endpoint: ''
+  catalogue: {
+    pdf: 'assets/Inner%20%20page%20Catlouge%2016-12-2026.pdf',
+    label: 'Download Full Catalogue',
+    meta: 'PDF · 24 pages · approx. 44 MB'
   },
 
-  /* Phone numbers in display order. The first one is the primary line. */
-  phones: [
-    '97112-23311',
-    '99110-07750',
-    '99710-07750',
-    '99117-99800',
-    '99115-51147',
-    '99114-48860',
-    '99103-85485'
+  /* -------------------------------------------------------------------
+     COMPANY CONTACT NUMBERS — used everywhere a number is shown
+     (footer, mobile menu, Contact Us page, Dealer / Distributor page).
+       display          How the number is printed on the website.
+       phone            International format, digits only: 91 + 10-digit
+                        mobile. Used for the tel: call link and wa.me link.
+       whatsappEnabled  true ONLY after the company has verified that this
+                        exact number has an active WhatsApp account. When
+                        true, a WhatsApp button is shown next to the number.
+     The first number is the primary line.
+     (Separate from WHATSAPP_NUMBER above, which receives form enquiries.)
+     ------------------------------------------------------------------- */
+  contacts: [
+    { display: '97112-23311', phone: '919711223311', whatsappEnabled: false },
+    { display: '99110-07750', phone: '919911007750', whatsappEnabled: false },
+    { display: '99710-07750', phone: '919971007750', whatsappEnabled: false },
+    { display: '99117-99800', phone: '919911799800', whatsappEnabled: false },
+    { display: '99115-51147', phone: '919911551147', whatsappEnabled: false },
+    { display: '99114-48860', phone: '919911448860', whatsappEnabled: false },
+    { display: '99103-85485', phone: '919910385485', whatsappEnabled: false }
   ],
 
   /* Leave empty until an official email address is confirmed. */
