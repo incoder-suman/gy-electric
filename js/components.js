@@ -164,7 +164,10 @@
         '<div class="footer-bottom">' +
           '<p>&copy; ' + year + ' GY Electric Co. All rights reserved.</p>' +
           '<p>Importer · Manufacturer · Trader of Electric Scooter Spare Parts</p>' +
-          '<button class="to-top" type="button" data-to-top aria-label="Back to top"><i data-lucide="arrow-up" aria-hidden="true"></i></button>' +
+          '<div class="footer-bottom__end">' +
+            '<p class="footer-credit">Designed &amp; Developed by <a href="https://webincoder.com/" target="_blank" rel="noopener noreferrer nofollow" aria-label="Webincoder (opens in a new tab)">Webincoder</a></p>' +
+            '<button class="to-top" type="button" data-to-top aria-label="Back to top"><i data-lucide="arrow-up" aria-hidden="true"></i></button>' +
+          '</div>' +
         '</div>' +
       '</div>' +
       '<p class="footer-wordmark" aria-hidden="true">GY ELECTRIC</p>' +
